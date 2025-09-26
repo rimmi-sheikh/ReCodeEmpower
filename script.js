@@ -1,14 +1,16 @@
-// Testimonials Carousel Functionality
+// Global variables
 let currentTestimonialIndex = 0;
-const testimonials = document.querySelectorAll('.testimonial');
-const indicators = document.querySelectorAll('.indicator');
+let testimonials;
+let indicators;
 
-// Initialize carousel when page loads
+// Initialize everything when page loads
 document.addEventListener('DOMContentLoaded', function() {
-    // Show first testimonial by default
+    // Initialize testimonials carousel
+    testimonials = document.querySelectorAll('.testimonial');
+    indicators = document.querySelectorAll('.indicator');
+    
     if (testimonials.length > 0) {
         showTestimonial(0);
-        // Auto-rotate testimonials every 5 seconds
         setInterval(nextTestimonial, 5000);
     }
     
@@ -28,33 +30,47 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
     
+    // Mobile navigation toggle
+    const mobileToggle = document.querySelector('.mobile-menu-toggle');
+    const navMenu = document.querySelector('.nav-menu');
+    
+    if (mobileToggle && navMenu) {
+        mobileToggle.addEventListener('click', function() {
+            this.classList.toggle('active');
+            navMenu.classList.toggle('active');
+        });
+        
+        // Close mobile menu when link is clicked
+        navLinks.forEach(link => {
+            link.addEventListener('click', function() {
+                mobileToggle.classList.remove('active');
+                navMenu.classList.remove('active');
+            });
+        });
+    }
+    
     // Handle contact form submission
     const contactForm = document.querySelector('.contact-form');
     if (contactForm) {
         contactForm.addEventListener('submit', function(e) {
             e.preventDefault();
             
-            // Get form data
-            const formData = new FormData(this);
             const name = this.querySelector('input[type="text"]').value;
             const email = this.querySelector('input[type="email"]').value;
             const role = this.querySelector('select').value;
             const message = this.querySelector('textarea').value;
             
-            // Create WhatsApp message
             const whatsappMessage = `Hello! I'm ${name} and I'd like to volunteer with ReCode.
-            
+
 Email: ${email}
 Role: ${role}
 Message: ${message}
 
 Looking forward to helping with your mission!`;
             
-            // Open WhatsApp with pre-filled message
-            const whatsappUrl = `https://wa.me/+923001234567?text=${encodeURIComponent(whatsappMessage)}`;
+            const whatsappUrl = `https://wa.me/923001234567?text=${encodeURIComponent(whatsappMessage)}`;
             window.open(whatsappUrl, '_blank');
             
-            // Show success message
             showSuccessMessage();
         });
     }
@@ -68,22 +84,55 @@ Looking forward to helping with your mission!`;
         });
     });
     
-    // Add active navbar highlighting on scroll
+    // Add button hover effects
+    const buttons = document.querySelectorAll('.btn, .resource-btn, .whatsapp-btn');
+    buttons.forEach(button => {
+        button.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-2px)';
+        });
+        
+        button.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0)';
+        });
+    });
+    
+    // Scroll animations
+    const observerOptions = {
+        threshold: 0.1,
+        rootMargin: '0px 0px -50px 0px'
+    };
+    
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.style.opacity = '1';
+                entry.target.style.transform = 'translateY(0)';
+            }
+        });
+    }, observerOptions);
+    
+    const animatedElements = document.querySelectorAll('.curriculum-card, .stat, .testimonial, .resource-category');
+    animatedElements.forEach(el => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(30px)';
+        el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+        observer.observe(el);
+    });
+    
+    // Active navbar highlighting on scroll
     window.addEventListener('scroll', updateActiveNavLink);
     
-    // Add parallax effect to grid background
+    // Parallax effect for grid background
     window.addEventListener('scroll', updateGridPosition);
 });
 
 // Show specific testimonial
 function showTestimonial(index) {
-    // Hide all testimonials
     testimonials.forEach((testimonial, i) => {
         testimonial.classList.remove('active');
         indicators[i].classList.remove('active');
     });
     
-    // Show target testimonial
     if (testimonials[index] && indicators[index]) {
         testimonials[index].classList.add('active');
         indicators[index].classList.add('active');
@@ -105,7 +154,7 @@ function previousTestimonial() {
 
 // Navigate to specific testimonial (called by indicator clicks)
 function currentTestimonial(index) {
-    showTestimonial(index - 1); // Convert to 0-based index
+    showTestimonial(index - 1);
 }
 
 // Update active navigation link based on scroll position
@@ -143,7 +192,6 @@ function updateGridPosition() {
 
 // Show success message for form submission
 function showSuccessMessage() {
-    // Create success notification
     const successDiv = document.createElement('div');
     successDiv.className = 'success-notification';
     successDiv.innerHTML = `
@@ -153,7 +201,6 @@ function showSuccessMessage() {
         </div>
     `;
     
-    // Add styles for the notification
     successDiv.style.cssText = `
         position: fixed;
         top: 20px;
@@ -171,34 +218,32 @@ function showSuccessMessage() {
     
     document.body.appendChild(successDiv);
     
-    // Animate in
     setTimeout(() => {
         successDiv.style.transform = 'translateX(0)';
     }, 100);
     
-    // Remove after 4 seconds
     setTimeout(() => {
         successDiv.style.transform = 'translateX(400px)';
         setTimeout(() => {
-            document.body.removeChild(successDiv);
+            if (document.body.contains(successDiv)) {
+                document.body.removeChild(successDiv);
+            }
         }, 300);
     }, 4000);
 }
 
 // Show resource download message
 function showResourceMessage(resourceName) {
-    // Create resource notification
     const resourceDiv = document.createElement('div');
     resourceDiv.className = 'resource-notification';
     resourceDiv.innerHTML = `
         <div class="resource-content">
             <i class="fas fa-info-circle"></i>
             <p><strong>${resourceName}</strong> will be available soon! Join our WhatsApp group for updates.</p>
-            <button onclick="window.open('https://wa.me/+923001234567?text=Hi! I\'m interested in accessing ${resourceName}. Please add me to the resource updates group.', '_blank')" class="mini-btn">Get Updates</button>
+            <button onclick="window.open('https://wa.me/923001234567?text=${encodeURIComponent('Hi! I\'m interested in accessing ' + resourceName + '. Please add me to the resource updates group.')}', '_blank')" class="mini-btn">Get Updates</button>
         </div>
     `;
     
-    // Add styles for the notification
     resourceDiv.style.cssText = `
         position: fixed;
         top: 20px;
@@ -215,7 +260,6 @@ function showResourceMessage(resourceName) {
         max-width: 320px;
     `;
     
-    // Add mini button styles
     const miniBtn = resourceDiv.querySelector('.mini-btn');
     if (miniBtn) {
         miniBtn.style.cssText = `
@@ -243,12 +287,10 @@ function showResourceMessage(resourceName) {
     
     document.body.appendChild(resourceDiv);
     
-    // Animate in
     setTimeout(() => {
         resourceDiv.style.transform = 'translateX(0)';
     }, 100);
     
-    // Remove after 6 seconds
     setTimeout(() => {
         resourceDiv.style.transform = 'translateX(400px)';
         setTimeout(() => {
@@ -258,63 +300,3 @@ function showResourceMessage(resourceName) {
         }, 300);
     }, 6000);
 }
-
-// Add smooth button hover effects
-document.addEventListener('DOMContentLoaded', function() {
-    const buttons = document.querySelectorAll('.btn, .resource-btn, .whatsapp-btn');
-    
-    buttons.forEach(button => {
-        button.addEventListener('mouseenter', function() {
-            this.style.transform = 'translateY(-2px)';
-        });
-        
-        button.addEventListener('mouseleave', function() {
-            this.style.transform = 'translateY(0)';
-        });
-    });
-});
-
-// Add typing effect to hero title (optional enhancement)
-document.addEventListener('DOMContentLoaded', function() {
-    const heroTitle = document.querySelector('.hero-title');
-    if (heroTitle) {
-        const text = heroTitle.textContent;
-        heroTitle.textContent = '';
-        heroTitle.style.opacity = '1';
-        
-        let i = 0;
-        const typeInterval = setInterval(() => {
-            heroTitle.textContent += text.charAt(i);
-            i++;
-            if (i >= text.length) {
-                clearInterval(typeInterval);
-            }
-        }, 100);
-    }
-});
-
-// Add intersection observer for scroll animations
-document.addEventListener('DOMContentLoaded', function() {
-    const observerOptions = {
-        threshold: 0.1,
-        rootMargin: '0px 0px -50px 0px'
-    };
-    
-    const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                entry.target.style.opacity = '1';
-                entry.target.style.transform = 'translateY(0)';
-            }
-        });
-    }, observerOptions);
-    
-    // Observe elements for animation
-    const animatedElements = document.querySelectorAll('.curriculum-card, .stat, .testimonial, .resource-category');
-    animatedElements.forEach(el => {
-        el.style.opacity = '0';
-        el.style.transform = 'translateY(30px)';
-        el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
-        observer.observe(el);
-    });
-});
