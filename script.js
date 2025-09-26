@@ -3,11 +3,32 @@ let currentTestimonialIndex = 0;
 let testimonials;
 let indicators;
 
+// Make functions globally accessible
+window.nextTestimonial = function() {
+    if (!testimonials || testimonials.length === 0) return;
+    const nextIndex = (currentTestimonialIndex + 1) % testimonials.length;
+    showTestimonial(nextIndex);
+};
+
+window.previousTestimonial = function() {
+    if (!testimonials || testimonials.length === 0) return;
+    const prevIndex = currentTestimonialIndex === 0 ? testimonials.length - 1 : currentTestimonialIndex - 1;
+    showTestimonial(prevIndex);
+};
+
+window.currentTestimonial = function(index) {
+    if (!testimonials || testimonials.length === 0) return;
+    showTestimonial(index - 1);
+};
+
 // Initialize everything when page loads
 document.addEventListener('DOMContentLoaded', function() {
     // Initialize testimonials carousel
     testimonials = document.querySelectorAll('.testimonial');
     indicators = document.querySelectorAll('.indicator');
+    
+    console.log('Testimonials found:', testimonials.length);
+    console.log('Indicators found:', indicators.length);
     
     if (testimonials.length > 0) {
         showTestimonial(0);
@@ -128,33 +149,21 @@ Looking forward to helping with your mission!`;
 
 // Show specific testimonial
 function showTestimonial(index) {
+    if (!testimonials || !indicators) return;
+    
     testimonials.forEach((testimonial, i) => {
         testimonial.classList.remove('active');
-        indicators[i].classList.remove('active');
+        if (indicators[i]) {
+            indicators[i].classList.remove('active');
+        }
     });
     
     if (testimonials[index] && indicators[index]) {
         testimonials[index].classList.add('active');
         indicators[index].classList.add('active');
         currentTestimonialIndex = index;
+        console.log('Showing testimonial:', index);
     }
-}
-
-// Navigate to next testimonial
-function nextTestimonial() {
-    const nextIndex = (currentTestimonialIndex + 1) % testimonials.length;
-    showTestimonial(nextIndex);
-}
-
-// Navigate to previous testimonial
-function previousTestimonial() {
-    const prevIndex = currentTestimonialIndex === 0 ? testimonials.length - 1 : currentTestimonialIndex - 1;
-    showTestimonial(prevIndex);
-}
-
-// Navigate to specific testimonial (called by indicator clicks)
-function currentTestimonial(index) {
-    showTestimonial(index - 1);
 }
 
 // Update active navigation link based on scroll position
